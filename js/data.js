@@ -11,6 +11,13 @@
 window.ARAUCA_DATA = {
   inicio: { lat: 7.085199, lng: -70.757764, heading: 90, nombre: "Parque Simón Bolívar" },
 
+  // Puntos donde Google (sin clave) muestra fotos de interiores; se usa en su lugar
+  // un punto cercano con foto oficial de la calle. Probados el 2026-12-09.
+  sustitutosVista: [
+    // Biblioteca Municipal Raúl Loyo Rojas (recorrido interior de un usuario)
+    { lat: 7.08725, lng: -70.75670, radio: 45, alt: { lat: 7.08745, lng: -70.75700 } }
+  ],
+
   // Guías ficticios que acompañan al jugador.
   guias: {
     ceferino: { nombre: "Don Ceferino", rol: "Baquiano y cabrestero", emoji: "🤠" },

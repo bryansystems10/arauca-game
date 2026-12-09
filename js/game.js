@@ -86,7 +86,7 @@
   $("btnJugar").addEventListener("click", empezar);
   $("inNombre").addEventListener("keydown", (e) => { if (e.key === "Enter") empezar(); });
   Llanero.crear($("llaneroWrap"));
-  const callesListas = Rutas.cargar("data/calles.json?v=4").catch(() => toast("No se pudo cargar el mapa de calles.", 5000));
+  const callesListas = Rutas.cargar("data/calles.json?v=5").catch(() => toast("No se pudo cargar el mapa de calles.", 5000));
 
   function empezar() {
     estado.nombre = $("inNombre").value.trim() || "Llanero sin nombre";
@@ -356,7 +356,8 @@
     svService.getPanorama({
       location: pos, radius: radio,
       preference: google.maps.StreetViewPreference.NEAREST,
-      sources: [google.maps.StreetViewSource.OUTDOOR]
+      // Solo fotos oficiales de Google tomadas en la calle (sin interiores ni fotos de usuarios).
+      sources: [google.maps.StreetViewSource.GOOGLE || google.maps.StreetViewSource.OUTDOOR]
     }, (data, status) => {
       if (status === google.maps.StreetViewStatus.OK) {
         pano.setPano(data.location.pano);
@@ -377,8 +378,32 @@
     frameFrente.src = urlEmbed(estado.pos, estado.heading);
     alMoverse(estado.pos, estado.heading);
   }
+  // Sin clave, Google muestra la foto más cercana aunque sea un interior subido por usuarios.
+  // Lugares conocidos donde pasa eso, con un punto de calle que sí da foto de exteriores.
+  // El jugador puede agregar más con el botón 📷 (se guardan en su navegador).
+  const SUSTITUTOS_BASE = (D.sustitutosVista || []);
+  const sustitutos = () => SUSTITUTOS_BASE.concat(estado.sustitutos || []);
+  function puntoVista(p) {
+    for (const s of sustitutos()) if (distancia(p, s) < (s.radio || 30)) return s.alt;
+    return p;
+  }
   function urlEmbed(p, h) {
-    return `https://www.google.com/maps?layer=c&cbll=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&cbp=11,${Math.round((h + 360) % 360)},0,0,0&output=svembed`;
+    const q = puntoVista(p);
+    return `https://www.google.com/maps?layer=c&cbll=${q.lat.toFixed(6)},${q.lng.toFixed(6)}&cbp=11,${Math.round((h + 360) % 360)},0,0,0&output=svembed`;
+  }
+  // Botón 📷: prueba otra foto cercana y recuerda el cambio para este punto.
+  const DESVIOS = [[0, 18], [180, 18], [90, 14], [270, 14], [0, 35], [180, 35]];
+  let iDesvio = 0;
+  function otraVista() {
+    if (modo === "google") { buscarPano(avanzar(estado.pos, estado.heading, 15), 40, null, estado.heading); return; }
+    const [ang, m] = DESVIOS[iDesvio++ % DESVIOS.length];
+    const base = Rutas.ajustar(avanzar(estado.pos, estado.heading + ang, m), 25) || avanzar(estado.pos, estado.heading + ang, m);
+    const alt = { lat: base.lat, lng: base.lng };
+    estado.sustitutos = (estado.sustitutos || []).filter((s) => distancia(s, estado.pos) > 10);
+    estado.sustitutos.push({ lat: estado.pos.lat, lng: estado.pos.lng, radio: 25, alt });
+    guardar();
+    toast("📷 Buscando otra foto de la calle…");
+    cargarFrame(urlEmbed(estado.pos, estado.heading));
   }
   function actualizarVista(inmediato = false) {
     if (modo === "google") {
@@ -436,10 +461,12 @@
     else if (k === "a" || k === "arrowleft") girar(-30);
     else if (k === "d" || k === "arrowright") girar(30);
     else if (k === " ") { cabalgando ? detenerCabalgata() : cabalgar(); }
+    else if (k === "f") otraVista();
     else return;
     e.preventDefault();
   });
   document.querySelectorAll("#mando button").forEach((b) => {
+    if (b.dataset.acc === "vista") { b.addEventListener("click", otraVista); return; }
     const acc = { adelante: () => paso(C.PASO_METROS), atras: () => paso(-C.PASO_METROS), izq: () => girar(-30), der: () => girar(30) }[b.dataset.acc];
     let rep = null;
     const parar = () => clearInterval(rep);
