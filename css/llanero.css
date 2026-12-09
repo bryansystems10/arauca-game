@@ -1,0 +1,99 @@
+/* ================= Llanero a caballo ================= */
+.llanero {
+  position: fixed; left: 50%; bottom: -6px; z-index: 12; pointer-events: none;
+  width: min(300px, 46vw); aspect-ratio: 240 / 262;
+  transform: translateX(-50%) rotate(var(--incl, 0deg)); transform-origin: 50% 100%;
+  transition: transform .35s ease; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+}
+.llanero svg { width: 100%; height: 100%; overflow: visible; }
+.llanero .todo, .llanero .cola, .llanero .cabeza, .llanero .jinete, .llanero .sombrero,
+.llanero .pata-tra, .llanero .pata-del, .llanero .brazo-d, .llanero .polvo circle, .llanero .sombra {
+  transform-box: fill-box;
+}
+.llanero .cola { transform-origin: 50% 0%; animation: cola 3.2s ease-in-out infinite; }
+.llanero .todo { transform-origin: 50% 100%; animation: respira 3s ease-in-out infinite; }
+.llanero .cabeza { transform-origin: 0% 100%; animation: cabeceo 4s ease-in-out infinite; }
+.llanero .jinete { transform-origin: 50% 100%; }
+.llanero .pata-tra, .llanero .pata-del { transform-origin: 50% 0%; }
+.llanero .sombra { transform-origin: 50% 50%; }
+.llanero .polvo circle { fill: rgba(214, 190, 150, 0); transform-origin: 50% 50%; }
+
+@keyframes respira { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+@keyframes cola { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes cabeceo { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+
+/* En movimiento: rebote, patas alternadas, cola y cabeza al ritmo */
+.llanero.paso { --dur: .9s; --alto: -3px; --pie: -7px; }
+.llanero.trote { --dur: .52s; --alto: -6px; --pie: -12px; }
+.llanero.galope { --dur: .38s; --alto: -10px; --pie: -16px; }
+.llanero:is(.paso,.trote,.galope) .todo { animation: rebote var(--dur) ease-in-out infinite; }
+.llanero:is(.paso,.trote,.galope) .jinete { animation: jinete var(--dur) ease-in-out infinite; }
+.llanero:is(.paso,.trote,.galope) .pata-tra-i,
+.llanero:is(.paso,.trote,.galope) .pata-del-d { animation: pisa var(--dur) ease-in-out infinite; }
+.llanero:is(.paso,.trote,.galope) .pata-tra-d,
+.llanero:is(.paso,.trote,.galope) .pata-del-i { animation: pisa var(--dur) ease-in-out infinite; animation-delay: calc(var(--dur) / -2); }
+.llanero:is(.paso,.trote,.galope) .cola { animation: cola-trote var(--dur) ease-in-out infinite; }
+.llanero:is(.paso,.trote,.galope) .cabeza { animation: cabeza-trote var(--dur) ease-in-out infinite; }
+.llanero:is(.paso,.trote,.galope) .sombra { animation: sombra var(--dur) ease-in-out infinite; }
+.llanero:is(.trote,.galope) .polvo circle { animation: polvo calc(var(--dur) * 1.6) ease-out infinite; }
+.llanero:is(.trote,.galope) .polvo circle:nth-child(2) { animation-delay: calc(var(--dur) * -.8); }
+.llanero:is(.trote,.galope) .polvo circle:nth-child(3) { animation-delay: calc(var(--dur) * -.4); }
+
+@keyframes rebote { 0%,100% { transform: translateY(0); } 50% { transform: translateY(var(--alto)); } }
+@keyframes jinete { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(calc(var(--alto) * .6)) rotate(-1deg); } 70% { transform: translateY(2px) rotate(1deg); } }
+@keyframes pisa { 0%,100% { transform: translateY(0) scaleY(1); } 25% { transform: translateY(var(--pie)) scaleY(.86); } 50% { transform: translateY(0) scaleY(1); } }
+@keyframes cola-trote { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes cabeza-trote { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-7deg); } }
+@keyframes sombra { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.94); } }
+@keyframes polvo { 0% { fill: rgba(214,190,150,.55); transform: translate(0,0) scale(.4); } 100% { fill: rgba(214,190,150,0); transform: translate(0,-16px) scale(2.4); } }
+
+/* Saludo con el sombrero al llegar */
+.llanero.saluda .brazo-d { animation: brazo 1.6s ease-in-out; transform-origin: 0% 0%; }
+.llanero.saluda .sombrero { animation: sombrero 1.6s ease-in-out; transform-origin: 50% 100%; }
+@keyframes brazo { 0%,100% { transform: rotate(0); } 25%,75% { transform: rotate(-35deg) translate(-2px,-14px); } }
+@keyframes sombrero { 0%,100% { transform: translate(0,0) rotate(0); } 25% { transform: translate(18px,-26px) rotate(18deg); } 50% { transform: translate(24px,-30px) rotate(-10deg); } 75% { transform: translate(18px,-26px) rotate(16deg); } }
+
+/* ================= Tarjeta de ruta (tipo navegador) ================= */
+#ruta {
+  position: fixed; top: 80px; left: 12px; z-index: 16; width: min(380px, calc(100vw - 24px));
+  background: #1a73e8; color: #fff; border-radius: var(--radio); box-shadow: var(--sombra); overflow: hidden;
+}
+#ruta .maniobra { display: flex; gap: .75rem; align-items: center; padding: .7rem .9rem; }
+#ruta .icono { width: 46px; height: 46px; flex: none; display: grid; place-items: center; }
+#ruta .icono svg { width: 42px; height: 42px; }
+#ruta .en { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+#ruta .txt { font-size: .95rem; line-height: 1.3; }
+#ruta .pie { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; background: #fff; color: #202124; padding: .55rem .8rem; }
+#ruta .resumen { flex: 1; min-width: 150px; line-height: 1.25; }
+#ruta .resumen b { color: #188038; font-size: 1.05rem; }
+#ruta .resumen small { display: block; color: #5f6368; }
+#ruta .andaduras { display: flex; border: 1px solid #dadce0; border-radius: 999px; overflow: hidden; }
+#ruta .andaduras button { border: 0; background: #fff; color: #3c4043; padding: .3rem .6rem; font-size: .8rem; font-weight: 600; }
+#ruta .andaduras button.sel { background: #e8f0fe; color: #1967d2; }
+#btnCabalgar { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+#btnCabalgar:hover { background: #1765cc; }
+#btnCabalgar.parar { background: #c5221f; border-color: #c5221f; }
+#ruta .pasos { list-style: none; margin: 0; padding: 0; max-height: 0; overflow: auto; background: #fff; color: #202124; transition: max-height .3s ease; }
+#ruta.abierta .pasos { max-height: 38vh; border-top: 1px solid #e8eaed; }
+#ruta .pasos li { display: flex; gap: .6rem; align-items: center; padding: .45rem .9rem; border-bottom: 1px solid #f1f3f4; font-size: .88rem; }
+#ruta .pasos li svg { width: 20px; height: 20px; flex: none; }
+#ruta .pasos li span { flex: 1; }
+#ruta .pasos li small { color: #5f6368; white-space: nowrap; }
+#ruta .pasos li.hecho { opacity: .45; }
+#ruta .verpasos { background: none; border: 0; color: #1a73e8; font-weight: 700; font-size: .8rem; padding: .2rem .4rem; }
+
+/* Fotogramas de Street View con fundido */
+.svFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #1a1a1a; transition: opacity .6s ease; }
+.svFrame.atras { opacity: 0; pointer-events: none; }
+
+.jugador-icono .jinetito { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font-size: 18px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+
+#llegada { bottom: calc(min(300px, 46vw) * 1.09 + 12px); }
+
+@media (max-width: 720px) {
+  #ruta { top: auto; bottom: 168px; left: 8px; width: calc(100vw - 16px); }
+  #ruta .maniobra { padding: .45rem .7rem; }
+  #ruta .en { font-size: 1.1rem; }
+  .llanero { width: 40vw; bottom: 0; }
+  #llegada { bottom: auto; top: 110px; }
+}

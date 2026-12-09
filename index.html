@@ -9,13 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rye&family=Bitter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/llanero.css?v=4">
 </head>
 <body>
   <!-- Vista Street View -->
   <div id="sv"></div>
-  <iframe id="svFrame" title="Street View de Arauca" allowfullscreen referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
-  <div id="svShield" hidden></div>
+  <iframe id="svFrameA" class="svFrame" title="Street View de Arauca" allowfullscreen referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+  <iframe id="svFrameB" class="svFrame atras" title="Street View de Arauca (siguiente)" allowfullscreen referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+  <div id="llaneroWrap"></div>
 
   <!-- HUD superior -->
   <header id="hud" hidden>
@@ -23,19 +25,35 @@
     <div class="stat"><small>Jugador</small><b id="hudNombre">—</b></div>
     <div class="stat"><small>Puntos</small><b id="hudPuntos">0</b></div>
     <div class="stat"><small>Misiones</small><b id="hudMisiones">0/0</b></div>
+    <button class="btn ghost" id="btnSonido" aria-label="Sonido" title="Sonido de los cascos">🔊</button>
     <button class="btn ghost" id="btnMisiones" aria-label="Ver misiones">📜 Misiones</button>
     <button class="btn ghost" id="btnMenu" aria-label="Menú">☰</button>
   </header>
 
-  <!-- Brújula hacia la misión activa -->
-  <div id="brujula" hidden>
-    <div class="flecha" id="flecha">➤</div>
-    <div class="txt">
-      <small id="brujulaGuia">Misión activa</small>
-      <b id="brujulaLugar">—</b>
-      <span id="brujulaDist">—</span>
+  <!-- Ruta tipo navegador hacia la misión activa -->
+  <section id="ruta" hidden aria-live="polite">
+    <div class="maniobra">
+      <div class="icono" id="rIcono"></div>
+      <div>
+        <div class="en" id="rEn">—</div>
+        <div class="txt" id="rTxt">Calculando ruta…</div>
+      </div>
     </div>
-  </div>
+    <div class="pie">
+      <div class="resumen">
+        <b id="rTiempo">—</b> <span id="rDist"></span>
+        <small id="rDestino">—</small>
+      </div>
+      <div class="andaduras" role="group" aria-label="Andadura del caballo">
+        <button data-and="paso">Paso</button>
+        <button data-and="trote" class="sel">Trote</button>
+        <button data-and="galope">Galope</button>
+      </div>
+      <button class="btn" id="btnCabalgar">▶ Cabalgar</button>
+      <button class="verpasos" id="btnPasos">Indicaciones ▾</button>
+    </div>
+    <ol class="pasos" id="rPasos"></ol>
+  </section>
 
   <!-- Aviso de llegada -->
   <div id="llegada" hidden>
@@ -127,8 +145,10 @@
   </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="js/config.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/data.js?v=4"></script>
+  <script src="js/rutas.js?v=4"></script>
+  <script src="js/llanero.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>
