@@ -10,7 +10,7 @@
  *   solo en este navegador). Restrinja la clave a su dominio en Google Cloud.
  */
 window.CONFIG = {
-  GOOGLE_MAPS_API_KEY: "",
+  GOOGLE_MAPS_API_KEY: "AIzaSyDSnCN1AOwDVFIjLd8L3iYJ8Nj1eR_DiUw",  // restringida a bryansystems10.github.io y localhost:8430
   RADIO_LLEGADA: 40,        // metros para "llegar" a una misión
   PASO_METROS: 9,           // lo que avanza cada paso (modo sin clave)
   VELOCIDAD_CABALLO: 28,    // m/s al cabalgar hacia un punto del minimapa

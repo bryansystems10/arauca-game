@@ -86,7 +86,7 @@
   $("btnJugar").addEventListener("click", empezar);
   $("inNombre").addEventListener("keydown", (e) => { if (e.key === "Enter") empezar(); });
   Llanero.crear($("llaneroWrap"));
-  const callesListas = Rutas.cargar("data/calles.json?v=5").catch(() => toast("No se pudo cargar el mapa de calles.", 5000));
+  const callesListas = Rutas.cargar("data/calles.json?v=6").catch(() => toast("No se pudo cargar el mapa de calles.", 5000));
 
   function empezar() {
     estado.nombre = $("inNombre").value.trim() || "Llanero sin nombre";
