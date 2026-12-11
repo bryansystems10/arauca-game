@@ -82,17 +82,24 @@
 
   // ---------- Inicio ----------
   $("inNombre").value = estado.nombre || "";
-  $("inClave").value = C.GOOGLE_MAPS_API_KEY || localStorage.getItem("arauca_game_clave") || "";
+  // Si otra página mete el juego en un iframe, Google ve nuestro dominio y cobraría a nuestra clave.
+  const enMarco = (() => { try { return window.top !== window.self; } catch (_) { return true; } })();
+  // Con la clave del juego en config.js, el campo de clave sobra (y solo invitaría a copiarla).
+  if (C.GOOGLE_MAPS_API_KEY) $("claveBox").hidden = true;
+  else $("inClave").value = localStorage.getItem("arauca_game_clave") || "";
   $("btnJugar").addEventListener("click", empezar);
   $("inNombre").addEventListener("keydown", (e) => { if (e.key === "Enter") empezar(); });
   Llanero.crear($("llaneroWrap"));
-  const callesListas = Rutas.cargar("data/calles.json?v=6").catch(() => toast("No se pudo cargar el mapa de calles.", 5000));
+  const callesListas = Rutas.cargar("data/calles.json?v=7").catch(() => toast("No se pudo cargar el mapa de calles.", 5000));
 
   function empezar() {
     estado.nombre = $("inNombre").value.trim() || "Llanero sin nombre";
-    const clave = $("inClave").value.trim();
-    if (clave && !C.GOOGLE_MAPS_API_KEY) localStorage.setItem("arauca_game_clave", clave);
-    if (!clave) localStorage.removeItem("arauca_game_clave");
+    const propia = $("inClave").value.trim();
+    if (!C.GOOGLE_MAPS_API_KEY) {
+      if (propia) localStorage.setItem("arauca_game_clave", propia); else localStorage.removeItem("arauca_game_clave");
+    }
+    const clave = enMarco ? "" : (C.GOOGLE_MAPS_API_KEY || propia);
+    if (enMarco) setTimeout(() => toast("Para la vista completa de Street View abre el juego en bryansystems10.github.io/arauca-game", 7000), 5200);
     guardar();
     $("inicio").hidden = true;
     ["hud", "ruta", "minimapaWrap"].forEach((id) => ($(id).hidden = false));
